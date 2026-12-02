@@ -1,0 +1,14 @@
+use std::cli;
+use std::text;
+use verification;
+
+fn main() {
+    let failed = residualwatch_verify_install();
+    if failed != 0 {
+        stderr_line("residualwatch: installation check failed");
+        stderr_line(int_text(failed));
+        stderr_line(residualwatch_check_name(failed));
+        process_exit(1);
+    }
+    println!("residualwatch: installation checks passed");
+}

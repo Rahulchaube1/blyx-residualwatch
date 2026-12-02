@@ -1,0 +1,31 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use residualwatch;
+
+pub fn residualwatch_verify_install() -> i64 {
+    let refdata = rw_fit([9, 10, 11], [10, 10, 10], 0.0);
+    if !(at(refdata, 0) == 3.0 && at(refdata, 1) == 0.0 && at(refdata, 2) == 1.0) { return 1; }
+    let one = rw_step(rw_monitor(), refdata, 12.0, 10.0, 0.5, 3.0);
+    let two = rw_step(one, refdata, 12.0, 10.0, 0.5, 3.0);
+    if !(at(one, 2) == 0.0 && at(two, 2) == 1.0) { return 2; }
+    if !(at(rw_step(two, refdata, 6.5, 10.0, 0.5, 3.0), 2) == -1.0) { return 3; }
+    if !(len(rw_fit([1, 1], [1, 1], 0.0)) == 0) { return 4; }
+    let constant = rw_fit([1, 1], [1, 1], 0.25);
+    if !(at(constant, 2) == 0.25 && at(rw_step(rw_monitor(), constant, 2.0, 1.0, 0.0, 4.0), 2) == 1.0) { return 5; }
+    if !(len(rw_fit([1], [1], 2.0)) == 0 && len(rw_fit([1, 2], [1], 1.0)) == 0) { return 6; }
+    if !(len(rw_step([], refdata, 1.0, 1.0, 0.5, 3.0)) == 0) { return 7; }
+    if !(len(rw_fit([1, 2], [1, 2], -1.0)) == 0) { return 8; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn residualwatch_check_name(code: i64) -> str {
+    if code == 1 { return "at(refdata, 0) == 3.0 && at(refdata, 1) == 0.0 && at(refdata, 2) == 1.0"; }
+    if code == 2 { return "at(one, 2) == 0.0 && at(two, 2) == 1.0"; }
+    if code == 3 { return "at(rw_step(two, refdata, 6.5, 10.0, 0.5, 3.0), 2) == -1.0"; }
+    if code == 4 { return "len(rw_fit([1, 1], [1, 1], 0.0)) == 0"; }
+    if code == 5 { return "at(constant, 2) == 0.25 && at(rw_step(rw_monitor(), constant, 2.0, 1.0, 0.0, 4.0), 2) == 1.0"; }
+    if code == 6 { return "len(rw_fit([1], [1], 2.0)) == 0 && len(rw_fit([1, 2], [1], 1.0)) == 0"; }
+    if code == 7 { return "len(rw_step([], refdata, 1.0, 1.0, 0.5, 3.0)) == 0"; }
+    if code == 8 { return "len(rw_fit([1, 2], [1, 2], -1.0)) == 0"; }
+    ""
+}

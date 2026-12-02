@@ -4,7 +4,8 @@ $PSNativeCommandUseErrorActionPreference = $false
 $exe = (Resolve-Path $Executable).Path
 $shift = Join-Path $PSScriptRoot 'fixtures/shift.csv'
 $steady = Join-Path $PSScriptRoot 'fixtures/steady.csv'
-if ((& $exe --version) -ne 'residualwatch 0.1.0') { throw 'Version mismatch' }
+if ((Get-Content -Raw (Join-Path $PSScriptRoot 'Blyx.toml')) -notmatch '(?m)^version\s*=\s*"([^"]+)"\s*$') { throw 'Manifest version missing' }
+if ((& $exe --version) -ne "residualwatch $($Matches[1])") { throw 'Version mismatch' }
 $out = & $exe $shift --reference 3 --limit 3
 if ($LASTEXITCODE -ne 1) { throw 'Missed shift' }
 $report = $out | ConvertFrom-Json

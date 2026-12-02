@@ -7,7 +7,7 @@ fn main() {
     let args = cli_args();
     if args_len(args) == 0 { csv_fail("Usage: residualwatch FILE --reference N [--allowance K] [--limit H] [--min-scale S]"); }
     let path = args_at(args, 0);
-    if path == "--version" { println!("residualwatch 0.1.0"); return; }
+    if path == "--version" { println!("residualwatch 0.1.1"); return; }
     if path == "--help" {
         println!("residualwatch FILE --reference N [--allowance K] [--limit H] [--min-scale S]");
         println!("CSV header: actual,predicted. Exit 0 for steady, 1 for an alert, 2 for invalid input, 4 for I/O.");
