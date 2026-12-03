@@ -1,3 +1,4 @@
+use batch_file;
 use std::cli;
 use std::text;
 use vendor::csvpair;
@@ -5,10 +6,15 @@ use residualwatch;
 
 fn main() {
     let args = cli_args();
+    if args_len(args) > 0 && args_at(args, 0) == "batch" {
+        if args_len(args) != 2 { stderr_line("Usage: residualwatch batch FILE.tsv"); process_exit(2); }
+        process_exit(residualwatch_batch_file(args_at(args, 1)));
+    }
     if args_len(args) == 0 { csv_fail("Usage: residualwatch FILE --reference N [--allowance K] [--limit H] [--min-scale S]"); }
     let path = args_at(args, 0);
-    if path == "--version" { println!("residualwatch 0.1.1"); return; }
+    if path == "--version" { println!("residualwatch 0.2.0"); return; }
     if path == "--help" {
+        println!("residualwatch batch FILE.tsv");
         println!("residualwatch FILE --reference N [--allowance K] [--limit H] [--min-scale S]");
         println!("CSV header: actual,predicted. Exit 0 for steady, 1 for an alert, 2 for invalid input, 4 for I/O.");
         return;

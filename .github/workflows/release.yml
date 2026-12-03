@@ -17,13 +17,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo install --locked --version 0.2.1 blyxc
+      - run: cargo install --locked --git https://github.com/Rahulchaube1/blyxxxx --rev 120d6b6ec6df09ff018d7c18752fb3297b5e629d blyxc
       - run: blyxc native-run tests.blyx
       - run: blyxc native-run example.blyx
       - run: blyxc build main.blyx -o ${{ matrix.file }}
       - name: Verify the released command and its error handling
         shell: pwsh
         run: ./test.ps1 ./${{ matrix.file }}
+      - name: Check batch records and the native command
+        shell: bash
+        run: |
+          blyxc native-run batch_tests.blyx
+          expected=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Blyx.toml)
+          test "$(./${{ matrix.file }} --version | tr -d '\r')" = "residualwatch $expected"
+          diff -u <(blyxc native-run batch_cli.blyx -- batch_sample.tsv | tr -d '\r') <(./${{ matrix.file }} batch batch_sample.tsv | tr -d '\r')
       - name: Package executable and examples
         shell: bash
         env:
@@ -32,9 +39,9 @@ jobs:
         run: |
           mkdir dist
           if [[ "$PLATFORM" == windows-x64 ]]; then
-            7z a "dist/residualwatch-$PLATFORM.zip" "$BINARY" fixtures assets README.md LICENSE-MIT LICENSE-APACHE
+            7z a "dist/residualwatch-$PLATFORM.zip" "$BINARY" batch_sample.tsv batch_example.expected.txt fixtures assets README.md LICENSE-MIT LICENSE-APACHE
           else
-            tar -czf "dist/residualwatch-$PLATFORM.tar.gz" "$BINARY" fixtures assets README.md LICENSE-MIT LICENSE-APACHE
+            tar -czf "dist/residualwatch-$PLATFORM.tar.gz" "$BINARY" batch_sample.tsv batch_example.expected.txt fixtures assets README.md LICENSE-MIT LICENSE-APACHE
           fi
       - uses: actions/upload-artifact@v4
         with:
@@ -56,4 +63,6 @@ jobs:
         with:
           files: dist/*
           body: |
+            The native command now accepts `residualwatch batch batch_sample.tsv`. Every input row produces its physical line number, status and domain result. Rejected rows leave later input available for processing. The Windows x64, Linux x64 and macOS ARM64 packages include a working example.
+
             Extract the archive for your platform and compare its SHA-256 digest with SHA256SUMS. Run fixtures/shift.csv with --reference 3 --limit 3. Expect the first alert at data row 5 and exit code 1. See README.md for the input format, API and examples.

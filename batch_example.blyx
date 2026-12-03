@@ -1,0 +1,7 @@
+use batch;
+
+fn main() {
+    println!(residualwatch_batch_header());
+    println!(residualwatch_batch_record("9,10,11\t10,10,10\t0"));
+    println!(residualwatch_batch_record("1,1\t1,1\t0.25"));
+}
