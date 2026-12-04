@@ -1,0 +1,22 @@
+use std::cli;
+use std::text;
+use window;
+use batch;
+
+fn main() {
+    let binding = residualwatch_bind_columns("trace_id\tmin_scale\tpredicted\tactual");
+    let result = residualwatch_bound_record(binding, "request-42\t0\t10,10,10\t9,10,11");
+
+    let a0 = residualwatch_batch_record("9,10,11\t10,10,10\t0");
+    let b0 = residualwatch_bound_record(binding, "request-42\t0\t10,10,10\t9,10,11");
+    if len(a0) != len(b0) || at(a0, 0) != 0.0 { process_exit(1); }
+    let mut pos0 = 0; while pos0 < len(a0) { if at(a0, pos0) != at(b0, pos0) { process_exit(2); } pos0 += 1; }
+    let a1 = residualwatch_batch_record("1,1\t1,1\t0.25");
+    let b1 = residualwatch_bound_record(binding, "request-42\t0.25\t1,1\t1,1");
+    if len(a1) != len(b1) || at(a1, 0) != 0.0 { process_exit(1); }
+    let mut pos1 = 0; while pos1 < len(a1) { if at(a1, pos1) != at(b1, pos1) { process_exit(2); } pos1 += 1; }
+    if args_len(residualwatch_bind_columns("trace_id\tmin_scale\tpredicted\tactual\tactual")) != 0 { process_exit(3); }
+    if args_len(residualwatch_bind_columns("trace_id")) != 0 { process_exit(4); }
+    if at(residualwatch_bound_record(binding, "too short"), 0) != -1.0 { process_exit(5); }
+    if at(residualwatch_bound_record(args_new(), ""), 0) != -1.0 { process_exit(6); }
+}

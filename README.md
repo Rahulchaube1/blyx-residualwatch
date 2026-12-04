@@ -102,3 +102,10 @@ Import `vendor::residualwatch::batch` and call `residualwatch_batch_record(row)`
 To process a UTF-8 file, run `blyxc native-run vendor/residualwatch/batch_cli.blyx -- vendor/residualwatch/batch_sample.tsv` from the extracted Nest package. The first line must match `residualwatch_batch_header()`. Every following physical line produces its line number, status and any output fields. The command continues past rejected rows, then exits with 0 for success, 1 for row errors, or 2 for an incorrect header or missing file. It reads one file into memory.
 
 The packaged native executable also accepts `residualwatch batch FILE.tsv`.
+
+<!-- blyx-window-api -->
+## Read named TSV columns
+
+The batch command also accepts a wider table with the required columns in any order. For this operation include `actual, predicted, min_scale`. Extra fields such as a trace identifier are ignored. Missing or repeated required column names reject the header. A row with a different physical field count receives status −1, and subsequent rows still run. Field-specific errors use the original operation's parameter order.
+
+For imports, call `residualwatch_bind_columns(header)` once and pass the result to `residualwatch_bound_record(binding, row)` from `vendor::residualwatch::window`. An empty binding signals an invalid header. Run `blyxc native-run vendor/residualwatch/batch_cli.blyx -- vendor/residualwatch/window_sample.tsv` to try a reordered export.

@@ -1,0 +1,11 @@
+use std::cli;
+use std::text;
+use window;
+use batch;
+
+fn main() {
+    let binding = residualwatch_bind_columns("trace_id\tmin_scale\tpredicted\tactual");
+    let result = residualwatch_bound_record(binding, "request-42\t0\t10,10,10\t9,10,11");
+    println!("Bound result");
+    println!(result);
+}

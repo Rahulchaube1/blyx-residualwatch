@@ -12,7 +12,7 @@ fn main() {
     }
     if args_len(args) == 0 { csv_fail("Usage: residualwatch FILE --reference N [--allowance K] [--limit H] [--min-scale S]"); }
     let path = args_at(args, 0);
-    if path == "--version" { println!("residualwatch 0.2.0"); return; }
+    if path == "--version" { println!("residualwatch 0.3.0"); return; }
     if path == "--help" {
         println!("residualwatch batch FILE.tsv");
         println!("residualwatch FILE --reference N [--allowance K] [--limit H] [--min-scale S]");
